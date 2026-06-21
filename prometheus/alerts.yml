@@ -1,0 +1,12 @@
+groups:
+  - name: system-alerts
+    rules:
+
+      - alert: NodeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node is down"
+          description: "A target is not responding"

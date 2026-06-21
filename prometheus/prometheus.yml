@@ -1,0 +1,64 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+# -------------------------
+# Alertmanager
+# -------------------------
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# -------------------------
+# Alert rules
+# -------------------------
+rule_files:
+  - alerts.yml
+
+# -------------------------
+# Scrape configs
+# -------------------------
+scrape_configs:
+
+  # ======================================
+  # Prometheus خودش
+  # ======================================
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["prometheus:9090"]
+        labels:
+          node: "monitoring-server"
+          service: "prometheus"
+
+  # ======================================
+  # monitoring-server (Node 1)
+  # ======================================
+  - job_name: "monitoring-server"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          node: "monitoring-server"
+          env: "monitoring"
+
+  # ======================================
+  # staging-01 (Node 2)
+  # 👉 بهتر است DNS/hostname باشد (نه IP)
+  # ======================================
+  - job_name: "staging-01"
+    static_configs:
+      - targets: ["staging-01:9100"]
+        labels:
+          node: "staging-01"
+          env: "staging"
+
+  # ======================================
+  # Docker Engine Metrics (Node 1)
+  # ======================================
+  - job_name: "docker-monitoring-server"
+    static_configs:
+      - targets: ["172.17.0.1:9323"]
+        labels:
+          node: "monitoring-server"
+          type: "docker"
